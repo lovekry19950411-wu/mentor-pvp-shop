@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     try {
       const response = await fetch(
         `https://developer.world.org/api/v4/verify/${encodeURIComponent(id)}`,
-        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(idkitResponse) },
+        { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'mentor-pvp-shop/1.0 (+https://mentor-shop-miniapp.lovekry19950411.workers.dev)' }, body: JSON.stringify(idkitResponse) },
       );
       detail = await response.text();
       console.log('verify-proof', id, response.status, detail.slice(0, 500));

@@ -13,7 +13,7 @@ export async function GET() {
     worldId: Boolean(process.env.RP_ID),
     rpSigningKeyConfigured: Boolean(process.env.RP_SIGNING_KEY),
     paymentVerificationConfigured: Boolean(process.env.DEV_PORTAL_API_KEY),
-    version: 'v2026-12-23-fix7-verify-wld-price', authMode: 'official-cookie-siwe',
+    version: 'v2026-12-23-fix8-verify-ua', authMode: 'official-cookie-siwe',
     verifyAction: 'mentor-shop-verify',
     payReceiver: process.env.NEXT_PUBLIC_PAY_RECEIVER ?? null,
     wldAmountConfigured: true, wldPricing: 'dynamic-usd',

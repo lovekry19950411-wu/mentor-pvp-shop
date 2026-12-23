@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   }
   const res = await fetch(
     `https://developer.world.org/api/v2/minikit/transaction/${encodeURIComponent(txId)}?app_id=${encodeURIComponent(appId)}&type=payment`,
-    { headers: { Authorization: `Bearer ${apiKey}` } },
+    { headers: { Authorization: `Bearer ${apiKey}`, accept: 'application/json', 'user-agent': 'mentor-pvp-shop/1.0 (+https://mentor-shop-miniapp.lovekry19950411.workers.dev)' } },
   );
   if (!res.ok) {
     return NextResponse.json({ error: 'Transaction lookup failed' }, { status: 400 });

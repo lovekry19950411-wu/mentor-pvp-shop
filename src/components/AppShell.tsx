@@ -118,7 +118,7 @@ export default function AppShell() {
         <div style={{display:'grid',gap:10}}><button style={btn()} onClick={()=>pay('USDC')}>用 USDC 付款</button>
         <button style={btn('#1c1c1c','#eee')} onClick={()=>pay('WLD')}>{wldInfo?`用 WLD 付款（約 ${wldInfo.wldAmount} WLD ≈ 1 USDC）`:'用 WLD 付款（即時匯率）'}</button></div></div></section>}
 
-      <footer style={{color:'#666',fontSize:11,lineHeight:1.6}}>v2026-12-23-fix7-verify-wld-price・獨立產品，與 World 官方無關。獎金來自贊助商預付獎金池，非投資、不保證獲利。</footer>
+      <footer style={{color:'#666',fontSize:11,lineHeight:1.6}}>v2026-12-23-fix8-verify-ua・獨立產品，與 World 官方無關。獎金來自贊助商預付獎金池，非投資、不保證獲利。</footer>
       {toast && <div style={{position:'fixed',bottom:88,left:'50%',transform:'translateX(-50%)',background:'#222',color:'#fff',padding:'10px 16px',borderRadius:999,fontSize:13,maxWidth:'90vw',textAlign:'center'}}>{toast}</div>}
       <nav style={{position:'fixed',bottom:0,left:0,right:0,background:'#111',borderTop:'1px solid #2a2a2a',display:'flex',justifyContent:'center'}}>
         <div style={{display:'flex',width:'100%',maxWidth:560}}>
