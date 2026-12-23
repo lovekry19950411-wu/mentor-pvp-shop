@@ -1,0 +1,45 @@
+{
+  "name": "mentor-pvp-shop",
+  "version": "0.1.0",
+  "homepage": "https://docs.worldcoin.org/mini-apps",
+  "description": "Mentor PvP Shop World Mini App",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "prettier --check . --ignore-path ../../.prettierignore",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+  },
+  "dependencies": {
+    "@worldcoin/idkit": "^4.1.2",
+    "@worldcoin/mini-apps-ui-kit-react": "^1.0.2",
+    "@worldcoin/minikit-js": "^2.0.3",
+    "@worldcoin/minikit-react": "^2.0.3",
+    "clsx": "^2.1.1",
+    "iconoir-react": "^7.11.0",
+    "next": "^15.2.8",
+    "react": "^19.0.3",
+    "react-dom": "^19.0.3",
+    "tailwind-merge": "^3.2.0",
+    "viem": "2.45.3"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@opennextjs/cloudflare": "^1.21.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eruda": "^3.4.1",
+    "eslint": "^9",
+    "eslint-config-next": "15.2.3",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
+  }
+}
