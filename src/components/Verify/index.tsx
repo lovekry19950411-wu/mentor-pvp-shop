@@ -73,7 +73,7 @@ export const Verify = ({ action }: { action: string }) => {
       if (data.success) {
         setButtonState('success');
       } else {
-        setErr('後端驗證未通過，請重試');
+        setErr('後端驗證未通過'+(data.code?('：'+data.code):(data.detail?('：'+String(data.detail).slice(0,160)):''))+'，請截圖給我');
         setButtonState('failed');
         setTimeout(() => setButtonState(undefined), 2000);
       }

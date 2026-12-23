@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS scores (id INTEGER PRIMARY KEY AUTOINCREMENT, wallet_
 CREATE TABLE IF NOT EXISTS rewards (id TEXT PRIMARY KEY, wallet_address TEXT NOT NULL, amount TEXT NOT NULL, token TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', tx_id TEXT, created_at INTEGER NOT NULL, claimed_at INTEGER);
 CREATE TABLE IF NOT EXISTS payments (reference TEXT PRIMARY KEY, wallet_address TEXT, token TEXT, amount TEXT, tx_id TEXT, status TEXT NOT NULL DEFAULT 'initiated', created_at INTEGER NOT NULL, confirmed_at INTEGER);
 CREATE TABLE IF NOT EXISTS verifications (nullifier TEXT PRIMARY KEY, action TEXT NOT NULL, wallet_address TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS challenges (id TEXT PRIMARY KEY, creator TEXT NOT NULL, game TEXT NOT NULL, creator_score INTEGER NOT NULL, opponent TEXT, opponent_score INTEGER, status TEXT NOT NULL DEFAULT 'open', created_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_scores_wallet ON scores(wallet_address, created_at);
 CREATE INDEX IF NOT EXISTS idx_matches_wallet ON matches(wallet_address, created_at);
 CREATE INDEX IF NOT EXISTS idx_rewards_wallet ON rewards(wallet_address, created_at);
