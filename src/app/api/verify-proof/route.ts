@@ -1,6 +1,6 @@
 import type { IDKitResult } from '@worldcoin/idkit';
 import { sessionWallet } from '@/lib/session';
-import { RP_ID } from '@/lib/config';
+import { APP_ID, RP_ID } from '@/lib/config';
 import { ensureSchema, getDb } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -33,22 +33,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const response = await fetch(
-    `https://developer.world.org/api/v4/verify/${encodeURIComponent(expectedRpId)}`,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(idkitResponse),
-    },
-  );
-
-  if (!response.ok) {
-    const detail = await response.text();
-    if (/already.*verif|nullifier.*already/i.test(detail)) return NextResponse.json({ success: true, alreadyVerified: true });
-    return NextResponse.json(
-      { error: 'Verification failed', detail },
-      { status: 400 },
-    );
+  // Primary: rp_id. Fallback: app_id (officially accepted for backward
+  // compatibility) in case the RP registration/action binding differs.
+  let detail = '';
+  let verified = false;
+  for (const id of [expectedRpId, APP_ID]) {
+    try {
+      const response = await fetch(
+        `https://developer.world.org/api/v4/verify/${encodeURIComponent(id)}`,
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(idkitResponse) },
+      );
+      detail = await response.text();
+      console.log('verify-proof', id, response.status, detail.slice(0, 500));
+      if (response.ok) { verified = true; break; }
+      // Same human already verified this action: that is a pass, not a failure.
+      if (/already| max_verifications|max.*verif|nullifier/i.test(detail) && /already|max/i.test(detail)) {
+        return NextResponse.json({ success: true, alreadyVerified: true });
+      }
+    } catch (e) { detail = e instanceof Error ? e.message : String(e); }
+  }
+  if (!verified) {
+    let code = '';
+    try { const j = JSON.parse(detail); code = j.code || j.error || j.detail || ''; } catch {}
+    return NextResponse.json({ error: 'Verification failed', code: String(code).slice(0,200), detail: detail.slice(0,500) }, { status: 400 });
   }
 
   try {

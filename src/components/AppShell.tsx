@@ -24,10 +24,10 @@ export default function AppShell() {
   const [reaction, setReaction] = useState<number|null>(null);
   const [board, setBoard] = useState<{wallet_address:string;total:number;games:number}[]>([]);
   const [mine, setMine] = useState<{scores:unknown[];matches:unknown[];rewards:unknown[]}|null>(null);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(''); const [wldInfo,setWldInfo]=useState<{wldAmount:number;wldUsd:number}|null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>|null>(null); const start = useRef(0);
 
-  useEffect(() => { ensureMiniKit().then(setInWorld); loadRecords(); }, []);
+  useEffect(() => { ensureMiniKit().then(setInWorld); loadRecords(); fetch('/api/wld-price').then(r=>r.json()).then(d=>{if(d.wldAmount)setWldInfo(d);}).catch(()=>{}); }, []);
   const haptic = () => { if (MiniKit.isInstalled()) MiniKit.sendHapticFeedback({hapticsType:'impact',style:'light'}).catch(()=>{}); };
   async function loadRecords() {
     try { const r = await fetch('/api/records'); const d = await r.json(); setBoard(d.leaderboard||[]); setMine(d.mine||null); } catch {}
@@ -65,8 +65,9 @@ export default function AppShell() {
   async function pay(token:'USDC'|'WLD') {
     const receiver = PAY_RECEIVER;
     if (!(await ensureMiniKit()) || !receiver || /^0x0+$/.test(receiver)) { setToast('付款需在 World App 內，且收款地址尚未設定'); setTimeout(()=>setToast(''),3500); return; }
-    const wld = Number(process.env.NEXT_PUBLIC_PRO_WLD_AMOUNT||'0');
-    if (token==='WLD' && !wld) { setToast('WLD 金額尚未設定'); setTimeout(()=>setToast(''),3000); return; }
+    let wld = wldInfo?.wldAmount||0;
+    if (token==='WLD' && !wld) { try{ const d=await (await fetch('/api/wld-price')).json(); wld=Number(d.wldAmount||0); if(wld)setWldInfo(d);}catch{} }
+    if (token==='WLD' && !wld) { setToast('WLD 匯率取得失敗，稍後再試'); setTimeout(()=>setToast(''),3000); return; }
     try {
       const initRes = await fetch('/api/generate-nonce',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,amount:token==='USDC'?1:wld})}); if(!initRes.ok){ setToast(initRes.status===401?'先完成步驟1錢包登入再付款':'付款初始化失敗'); setTimeout(()=>setToast(''),3500); return; } const {id} = await initRes.json();
       const result = await MiniKit.pay({ reference:id, to:receiver,
@@ -115,9 +116,9 @@ export default function AppShell() {
       {tab==='pay' && <section><div style={card}><h2>💳 支付通道（MiniKit Pay）</h2>
         <p style={{color:'#ccc',lineHeight:1.7}}>入場 1 USDC，收款地址已綁定。USDC / WLD 付款，後端向 Developer Portal 驗證交易後才開通並記錄。不保管本金、不保證獲利、到期不自動扣款。</p>
         <div style={{display:'grid',gap:10}}><button style={btn()} onClick={()=>pay('USDC')}>用 USDC 付款</button>
-        <button style={btn('#1c1c1c','#eee')} onClick={()=>pay('WLD')}>用 WLD 付款</button></div></div></section>}
+        <button style={btn('#1c1c1c','#eee')} onClick={()=>pay('WLD')}>{wldInfo?`用 WLD 付款（約 ${wldInfo.wldAmount} WLD ≈ 1 USDC）`:'用 WLD 付款（即時匯率）'}</button></div></div></section>}
 
-      <footer style={{color:'#666',fontSize:11,lineHeight:1.6}}>v2026-12-23-fix6-official-template・獨立產品，與 World 官方無關。獎金來自贊助商預付獎金池，非投資、不保證獲利。</footer>
+      <footer style={{color:'#666',fontSize:11,lineHeight:1.6}}>v2026-12-23-fix7-verify-wld-price・獨立產品，與 World 官方無關。獎金來自贊助商預付獎金池，非投資、不保證獲利。</footer>
       {toast && <div style={{position:'fixed',bottom:88,left:'50%',transform:'translateX(-50%)',background:'#222',color:'#fff',padding:'10px 16px',borderRadius:999,fontSize:13,maxWidth:'90vw',textAlign:'center'}}>{toast}</div>}
       <nav style={{position:'fixed',bottom:0,left:0,right:0,background:'#111',borderTop:'1px solid #2a2a2a',display:'flex',justifyContent:'center'}}>
         <div style={{display:'flex',width:'100%',maxWidth:560}}>
